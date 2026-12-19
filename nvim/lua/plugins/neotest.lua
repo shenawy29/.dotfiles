@@ -1,7 +1,15 @@
 return {
 	"nvim-neotest/neotest",
 	lazy = true,
-	event = { "BufReadPre", "BufNewFile" },
+	cmd = "Neotest",
+	keys = {
+		{ "<leader>tr", mode = { "n" }, desc = "Run nearest test" },
+		{ "<leader>to", mode = { "n" }, desc = "Open test output" },
+		{ "<leader>tt", mode = { "n" }, desc = "Toggle test summary" },
+		{ "<leader>ta", mode = { "n" }, desc = "Run tests in file" },
+		{ "[T", mode = { "n" }, desc = "Previous test" },
+		{ "]T", mode = { "n" }, desc = "Next test" },
+	},
 	dependencies = {
 		"nvim-neotest/nvim-nio",
 		"antoinemadec/FixCursorHold.nvim",
@@ -44,8 +52,8 @@ return {
 	config = function()
 		local opts = { noremap = true, silent = true }
 
-		vim.keymap.set("n", "<leader>ts", ':lua require("neotest").run.run()<CR>', opts)
-		-- vim.keymap.set("n", "<leader>ts", ':lua require("neotest").run.stop()<CR>', opts)
+		vim.keymap.set("n", "<leader>tr", ':lua require("neotest").run.run()<CR>', opts)
+		vim.keymap.set("n", "<leader>ts", ':lua require("neotest").run.stop()<CR>', opts)
 		vim.keymap.set("n", "<leader>to", ':lua require("neotest").output.open()<CR>', opts)
 		vim.keymap.set("n", "<leader>tt", ':lua require("neotest").summary.toggle()<CR>', opts)
 		vim.keymap.set("n", "<leader>ta", ':lua require("neotest").run.run(vim.fn.expand("%"))<CR>', opts)

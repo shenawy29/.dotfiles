@@ -1,6 +1,6 @@
 return {
 	"nvim-mini/mini.ai",
-	event = { "InsertEnter" },
+	event = "VeryLazy",
 	version = false,
 	config = function()
 		require("mini.ai").setup()

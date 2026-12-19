@@ -1,4 +1,4 @@
 return {
-	event = { "InsertEnter" },
+	event = "VeryLazy",
 	"tpope/vim-abolish",
 }

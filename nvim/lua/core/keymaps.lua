@@ -16,14 +16,33 @@ map("n", "<leader>\\", "<C-w>v")
 map("n", "<leader>-", "<C-w>s")
 map("n", "<leader>=", "<C-w>=")
 
+map("n", "<leader>w", function()
+	local qf_exists = false
+	for _, win in pairs(vim.fn.getwininfo()) do
+		if win.quickfix == 1 then
+			qf_exists = true
+		end
+	end
+	if qf_exists then
+		vim.cmd("cclose")
+	else
+		vim.cmd("copen")
+	end
+end, { desc = "Toggle Quickfix List" })
+
+map("n", "]q", function()
+	vim.cmd("cnext")
+end, { desc = "Next quickfix item" })
+map("n", "[q", function()
+	vim.cmd("cprev")
+end, { desc = "Previous quickfix item" })
+
 map("x", "@", function()
 	return ":norm @" .. vim.fn.getcharstr() .. "<cr>"
 end, { expr = true })
 
-map("n", "<C-f>", "<cmd>silent !tmux neww tmux-sessionizer<CR>")
-
-map("v", "<S-j>", ":m '>+1<CR>gv=gv", { silent = true })
-map("v", "<S-k>", ":m '<-2<CR>gv=gv", { silent = true })
+map("v", "<S-ـ>", ":m '>+1<CR>gv=gv", { silent = true })
+map("v", "<S-،>", ":m '<-2<CR>gv=gv", { silent = true })
 
 map("c", "<C-h>", "<Left>")
 map("c", "<C-k>", "<Up>")
@@ -56,27 +75,15 @@ map({ "n", "x", "o" }, "<BS>", function()
 	end
 end, { desc = "Select child treesitter node or inner incremental lsp selections" })
 
-map({ "n", "i" }, "<F2>", function()
-	if vim.bo.keymap == "" then
-		vim.o.keymap = "arabic"
-		vim.o.rightleft = true
-
-		vim.keymap.set({ "n", "v", "o" }, "L", "^", { buffer = true })
-		vim.keymap.set({ "n", "v", "o" }, "H", "$", { buffer = true })
-	else
-		vim.o.keymap = ""
-		vim.o.rightleft = false
-		vim.keymap.set({ "n", "v", "o" }, "H", "^", { buffer = true })
-		vim.keymap.set({ "n", "v", "o" }, "L", "$", { buffer = true })
-	end
-end)
-
 map({ "n", "v", "o" }, "<S-z>", function()
 	vim.cmd("normal %")
 end)
 
-map({ "n", "v", "o" }, "H", "^")
-map({ "n", "v", "o" }, "L", "$")
+map({ "n", "v", "o" }, "<S-h>", "^")
+map({ "n", "v", "o" }, "<S-l>", "$")
+
+map({ "n", "v", "o" }, "أ", "^")
+-- map({ "n", "v", "o" }, "/", "$")
 
 vim.keymap.del("s", "L")
 vim.keymap.del("s", "H")
@@ -109,6 +116,8 @@ vim.keymap.del("n", "gra")
 vim.keymap.set("n", "k", function()
 	return vim.v.count > 0 and "m'" .. vim.v.count .. "k" or "gk"
 end, { expr = true })
+
+map("t", "<Esc>", [[<C-\><C-n>]], { silent = true })
 
 vim.keymap.set("n", "j", function()
 	return vim.v.count > 0 and "m'" .. vim.v.count .. "j" or "gj"

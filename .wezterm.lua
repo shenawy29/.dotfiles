@@ -1,10 +1,13 @@
 local wezterm = require("wezterm")
+
 local config = wezterm.config_builder()
+
+config.bidi_enabled = true
+config.bidi_direction = "AutoLeftToRight"
 
 local workspace_cwd = {}
 
 local mux = wezterm.mux
--- Default workspace starts wherever wezterm itself starts
 wezterm.on("gui-startup", function(cmd)
 	local cwd = cmd and cmd.cwd or wezterm.home_dir
 	workspace_cwd["default"] = cwd
@@ -13,7 +16,7 @@ end)
 wezterm.on("gui-startup", function(cmd)
 	local default_cwd = wezterm.home_dir .. "/projects"
 
-	local tab, pane, window = mux.spawn_window(cmd or {
+	mux.spawn_window(cmd or {
 		workspace = "default",
 		cwd = default_cwd,
 	})
@@ -22,8 +25,6 @@ wezterm.on("gui-startup", function(cmd)
 	workspace_cwd["default"] = default_cwd
 end)
 
--- Whenever the smart_workspace_switcher plugin creates or switches
--- to a workspace via zoxide/project picking, remember its path
 wezterm.on("smart_workspace_switcher.workspace_switcher.chosen", function(window, path)
 	local name = window:active_workspace()
 	workspace_cwd[name] = path
@@ -34,15 +35,9 @@ wezterm.on("smart_workspace_switcher.workspace_switcher.created", function(windo
 	workspace_cwd[name] = path
 end)
 
--- ─────────────────────────────────────────────
--- Plugins
--- ─────────────────────────────────────────────
 local workspace_switcher = wezterm.plugin.require("https://github.com/MLFlexer/smart_workspace_switcher.wezterm")
 local tabline = wezterm.plugin.require("https://github.com/michaelbrusegard/tabline.wez")
-local smart_splits = wezterm.plugin.require("https://github.com/mrjones2014/smart-splits.nvim")
--- ─────────────────────────────────────────────
--- Appearance
--- ─────────────────────────────────────────────
+local smart_splits = wezterm.plugin.require("https://github.com/smart-splits-nvim/backend-wezterm")
 config.default_gui_startup_args = { "start", "--always-new-process" }
 config.color_scheme = "Kanagawa (Gogh)"
 config.font = wezterm.font("FiraCode Nerd Font")
@@ -96,10 +91,7 @@ tabline.apply_to_config(config)
 
 config.window_decorations = "NONE"
 
--- ─────────────────────────────────────────────
--- Workspace switcher: restrict to ~/projects
--- ─────────────────────────────────────────────
-workspace_switcher.get_choices = function(opts)
+workspace_switcher.get_choices = function()
 	local projects = {}
 	local handle = io.popen("find " .. wezterm.home_dir .. "/projects -maxdepth 1 -mindepth 1 -type d")
 	if handle then
@@ -110,7 +102,6 @@ workspace_switcher.get_choices = function(opts)
 		handle:close()
 	end
 
-	-- Merge active workspaces to allow switching to already-open ones
 	local active = workspace_switcher.choices.get_workspace_elements({})
 	for _, w in ipairs(active) do
 		local exists = false
@@ -136,10 +127,20 @@ if wezterm.gui then
 	copy_mode = wezterm.gui.default_key_tables().copy_mode
 	table.insert(copy_mode, { key = "h", mods = "SHIFT", action = wezterm.action.CopyMode("MoveToStartOfLineContent") })
 	table.insert(copy_mode, { key = "l", mods = "SHIFT", action = wezterm.action.CopyMode("MoveToEndOfLineContent") })
+
+	table.insert(copy_mode, { key = "n", mods = "NONE", action = wezterm.action.CopyMode("NextMatch") })
+	table.insert(copy_mode, { key = "N", mods = "SHIFT", action = wezterm.action.CopyMode("PriorMatch") })
 end
 
 config.key_tables = {
 	copy_mode = copy_mode,
+
+	search_mode = {
+		-- go back to copy mode on Enter so plain n/N work for cycling matches,
+		-- instead of the default Enter -> jump to prior match
+		{ key = "Enter", mods = "NONE", action = wezterm.action.ActivateCopyMode },
+		{ key = "Escape", mods = "NONE", action = wezterm.action.CopyMode("Close") },
+	},
 
 	resize_pane = {
 		{ key = "h", action = wezterm.action.AdjustPaneSize({ "Left", 5 }) },
@@ -157,21 +158,38 @@ config.key_tables = {
 	},
 }
 
+local function super_resize(key, dir)
+	return {
+		key = key,
+		mods = "SUPER",
+		action = wezterm.action_callback(function(win, pane)
+			if pane:get_user_vars().IS_NVIM == "true" then
+				-- ESC + Shift-key, nvim sees <A-H>/<A-J>/<A-K>/<A-L>
+				win:perform_action(wezterm.action.SendString("\x1b" .. key:upper()), pane)
+			else
+				win:perform_action(wezterm.action.AdjustPaneSize({ dir, 3 }), pane)
+			end
+		end),
+	}
+end
+
 config.keys = {
+	super_resize("h", "Left"),
+	super_resize("j", "Down"),
+	super_resize("k", "Up"),
+	super_resize("l", "Right"),
+
 	{ mods = "LEADER", key = "[", action = wezterm.action.ActivateCopyMode },
 
-	-- ── Splits ──────────────────────────────────────────────────────────
 	{ mods = "LEADER", key = "-", action = wezterm.action.SplitVertical({ domain = "CurrentPaneDomain" }) },
 	{ mods = "LEADER", key = "\\", action = wezterm.action.SplitHorizontal({ domain = "CurrentPaneDomain" }) },
 
-	-- ── Resize mode ─────────────────────────────────────────────────────
 	{
 		mods = "LEADER",
 		key = "r",
 		action = wezterm.action.ActivateKeyTable({ name = "resize_pane", one_shot = false }),
 	},
 
-	-- ── Tabs ─────────────────────────────────────────────────────────────
 	{
 		mods = "LEADER",
 		key = "c",
@@ -184,7 +202,6 @@ config.keys = {
 					pane
 				)
 			else
-				-- fallback: no known project dir, just inherit as before
 				win:perform_action(wezterm.action.SpawnTab("CurrentPaneDomain"), pane)
 			end
 		end),
@@ -198,16 +215,13 @@ config.keys = {
 	{ mods = "LEADER", key = "4", action = wezterm.action.ActivateTab(3) },
 	{ mods = "LEADER", key = "5", action = wezterm.action.ActivateTab(4) },
 
-	-- ── Workspaces ───────────────────────────────────────────────────────
 	{ mods = "LEADER", key = "b", action = workspace_switcher.switch_to_prev_workspace() },
-	--
 	{
 		mods = "CTRL",
 		key = "f",
 		action = wezterm.action_callback(function(win, pane)
 			local choices = {}
 
-			-- Active workspaces first
 			for i, name in ipairs(wezterm.mux.get_workspace_names()) do
 				table.insert(choices, {
 					id = "workspace:" .. name,
@@ -215,13 +229,11 @@ config.keys = {
 				})
 			end
 
-			-- Then ~/projects dirs
 			local handle = io.popen("find " .. wezterm.home_dir .. "/projects -maxdepth 1 -mindepth 1 -type d")
 			if handle then
 				local offset = #choices
 				for line in handle:lines() do
 					local name = line:match("([^/]+)$")
-					-- Skip if already listed as active workspace
 					local exists = false
 					for _, c in ipairs(choices) do
 						if c.id == "workspace:" .. name then
@@ -267,7 +279,6 @@ config.keys = {
 			)
 		end),
 	},
-	-- LEADER + w: view/switch workspaces with number shortcuts
 	{
 		mods = "LEADER",
 		key = "s",
@@ -296,7 +307,6 @@ config.keys = {
 		end),
 	},
 
-	-- LEADER + x: delete a workspace by number
 	{
 		mods = "LEADER",
 		key = "x",
@@ -340,11 +350,15 @@ config.keys = {
 	},
 }
 
+config.enable_kitty_keyboard = true
+
 smart_splits.apply_to_config(config, {
 	direction_keys = { "h", "j", "k", "l" },
 	modifiers = {
 		move = "CTRL",
+		resize = "SUPER",
 	},
+	at_edge = "stop",
 })
 
 return config

@@ -1,4 +1,6 @@
-return {
-	"seblyng/roslyn.nvim",
-	opts = {},
-}
+-- return {
+-- 	"seblyng/roslyn.nvim",
+-- 	ft = { "cs", "csx", "razor" },
+-- 	opts = {},
+-- }
+return {}

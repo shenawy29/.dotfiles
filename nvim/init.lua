@@ -23,6 +23,12 @@ vim.lsp.enable({
 	"nixd",
 	"sqls",
 	"vtsls",
+	-- "tsc",
 	"zls",
 	"tinymist",
+	-- "elixirls",
+	"expert",
+	"texlab",
 })
+
+require("langmapper").automapping({ buffer = false })

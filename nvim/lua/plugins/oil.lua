@@ -1,33 +1,65 @@
 return {
-	"stevearc/oil.nvim",
+	"https://forge.barrettruth.com/barrettruth/canola.nvim",
+	branch = "canola",
+
 	lazy = false,
+
 	keys = {
-		{ "-", "<cmd>Oil<cr>" },
+		{ "-", "<cmd>Canola<cr>" },
 	},
+
 	dependencies = {
 		{
-			"benomahony/oil-git.nvim",
-			dependencies = { "stevearc/oil.nvim" },
-		},
-		{
-			"JezerM/oil-lsp-diagnostics.nvim",
-			dependencies = { "stevearc/oil.nvim" },
-			opts = {},
+			"https://forge.barrettruth.com/barrettruth/canola-collection",
+			lazy = false,
 		},
 	},
-	config = function()
+
+	init = function()
+		vim.g.canola_trash = {}
+
+		vim.g.canola_git = {
+			show = {
+				untracked = true,
+				ignored = false,
+			},
+			format = "compact",
+		}
+
+		local columns = {
+			"git_status",
+			"icon",
+		}
+
 		local detail = false
-		require("oil").setup({
-			use_default_keymaps = false,
+
+		vim.g.canola = {
+			adapters = {
+				["canola-trash://"] = "trash",
+			},
+
+			columns = columns,
+
 			keymaps = {
+				["<C-s>"] = false,
+				["<C-h>"] = false,
+				["<C-t>"] = false,
+				["<C-l>"] = false,
+				["g~"] = false,
+				["gy"] = false,
+				["q"] = false,
+
 				["gd"] = {
 					desc = "Toggle file detail view",
 					callback = function()
 						detail = not detail
+
 						if detail then
-							require("oil").set_columns({ "icon", "permissions", "size", "mtime" })
+							require("canola").set_columns(
+								vim.list_extend(vim.deepcopy(columns), { "permissions", "size", "mtime" })
+							)
 						else
-							require("oil").set_columns({ "icon" })
+							require("canola").set_columns(columns)
 						end
 					end,
 				},
@@ -44,105 +76,8 @@ return {
 				["gs"] = "actions.change_sort",
 				["gx"] = "actions.open_external",
 				["g."] = "actions.toggle_hidden",
-				["g\\"] = "actions.toggle_trash",
+				["g\\"] = "<cmd>edit canola-trash:///<cr>",
 			},
-		})
+		}
 	end,
 }
-
--- return {
--- 	"A7Lavinraj/fyler.nvim",
--- 	dependencies = { "nvim-mini/mini.icons" },
--- 	-- lazy = false,
--- 	keys = {
--- 		{ "-", "<cmd>Fyler<cr>" },
--- 	},
--- 	opts = {
--- 		mappings = {
--- 			["q"] = "CloseView",
--- 			["<Tab>"] = "Select",
--- 			["<C-t>"] = "SelectTab",
--- 			-- ["\\"] = "SelectVSplit",
--- 			-- ["0"] = "SelectSplit",
--- 			["-"] = "GotoParent",
--- 			["="] = "GotoCwd",
--- 			["."] = "GotoNode",
--- 		},
--- 		-- views = {
--- 		-- 	confirm = {
--- 		-- 		win = {
--- 		-- 			-- Changes window border
--- 		-- 			border = "single",
--- 		-- 			-- Changes buffer options
--- 		-- 			buf_opts = {
--- 		-- 				-- buffer options
--- 		-- 			},
--- 		-- 			-- Changes window kind
--- 		-- 			kind = "float",
--- 		-- 			-- Changes window kind preset
--- 		-- 			kind_presets = {
--- 		-- 				-- values can be "(0,1]rel" or "{1...}abs"
--- 		--
--- 		-- 				-- <preset_name> = {
--- 		-- 				--   height = "",
--- 		-- 				--   width = "",
--- 		-- 				--   top = "",
--- 		-- 				--   left = ""
--- 		-- 				-- }
--- 		--
--- 		-- 				-- float = {
--- 		-- 				--   height = "0.3rel",
--- 		-- 				--   width = "0.4rel",
--- 		-- 				--   top = "0.3rel",
--- 		-- 				--   left = "0.3rel"
--- 		-- 				-- },
--- 		-- 			},
--- 		-- 			-- Changes window options
--- 		-- 			win_opts = {
--- 		-- 				-- window options
--- 		-- 			},
--- 		-- 		},
--- 		-- 	},
--- 		-- 	explorer = {
--- 		-- 		-- Changes explorer closing behaviour when a file get selected
--- 		-- 		close_on_select = true,
--- 		-- 		-- Changes explorer behaviour to auto confirm simple edits
--- 		-- 		confirm_simple = false,
--- 		-- 		-- Changes explorer behaviour to hijack NETRW
--- 		-- 		default_explorer = true,
--- 		-- 	},
--- 		-- },
--- 	},
--- }
--- return {
--- 	"A7Lavinraj/fyler.nvim",
--- 	dependencies = { "nvim-mini/mini.icons" },
--- 	lazy = false,
--- 	keys = {
--- 		{ "-", "<cmd>Fyler<cr>" },
--- 	},
--- 	opts = {
--- 		views = {
--- 			finder = {
--- 				mappings = {
--- 					["q"] = "CloseView",
--- 					["<CR>"] = "Select",
--- 					["<C-t>"] = "SelectTab",
--- 					["<leader>\\"] = "SelectVSplit",
--- 					["<leader>-"] = "SelectSplit",
--- 					["-"] = "GotoParent",
--- 					["="] = "GotoCwd",
--- 					["<Tab>"] = "GotoNode",
--- 					["#"] = "CollapseAll",
--- 					["<BS>"] = "CollapseNode",
--- 				},
--- 				win = {
--- 					win_opts = {
--- 						number = true,
--- 						relativenumber = true,
--- 					},
--- 				},
--- 			},
--- 		},
--- 	},
--- }

@@ -1,6 +1,15 @@
 return {
 	"nickjvandyke/opencode.nvim",
 	version = "*", -- Latest stable release
+	keys = {
+		{ "<leader>oq", mode = { "n", "x" }, desc = "Ask opencode…" },
+		{ "<leader>os", mode = { "n", "x" }, desc = "Execute opencode action…" },
+		{ "<leader>ot", mode = { "n", "x" }, desc = "Toggle opencode" },
+		{ "go", mode = { "n", "x" }, desc = "Add range to opencode" },
+		{ "goo", mode = { "n" }, desc = "Add line to opencode" },
+		{ "<C-u>", mode = { "n" }, desc = "Scroll opencode up" },
+		{ "<C-d>", mode = { "n" }, desc = "Scroll opencode down" },
+	},
 	dependencies = {
 		{
 			-- `snacks.nvim` integration is recommended, but optional
@@ -36,12 +45,12 @@ return {
 
 		-- Recommended/example keymaps
 		vim.keymap.set({ "n", "x" }, "<leader>oq", function()
-			require("opencode").ask("@this: ", { submit = true })
+			require("opencode").ask("@this: ")
 		end, { desc = "Ask opencode…" })
 		vim.keymap.set({ "n", "x" }, "<leader>os", function()
 			require("opencode").select()
 		end, { desc = "Execute opencode action…" })
-		vim.keymap.set({ "n", "t" }, "<leader>ot", function()
+		vim.keymap.set({ "n", "x" }, "<leader>ot", function()
 			require("opencode").toggle()
 		end, { desc = "Toggle opencode" })
 
@@ -52,11 +61,18 @@ return {
 			return require("opencode").operator("@this ") .. "_"
 		end, { desc = "Add line to opencode", expr = true })
 
-		vim.keymap.set("n", "<S-C-u>", function()
-			require("opencode").command("session.half.page.up")
-		end, { desc = "Scroll opencode up" })
-		vim.keymap.set("n", "<S-C-d>", function()
-			require("opencode").command("session.half.page.down")
-		end, { desc = "Scroll opencode down" })
+		-- Buffer-local scroll keymaps, applied only to opencode's buffer(s).
+		-- No filetype exists for opencode buffers, so match on the buffer name/path instead.
+		vim.api.nvim_create_autocmd("BufWinEnter", {
+			pattern = "*opencode*",
+			callback = function(args)
+				vim.keymap.set({ "n", "t" }, "<C-u>", function()
+					require("opencode").command("session.half.page.up")
+				end, { buffer = args.buf, desc = "Scroll opencode up" })
+				vim.keymap.set({ "n", "t" }, "<C-d>", function()
+					require("opencode").command("session.half.page.down")
+				end, { buffer = args.buf, desc = "Scroll opencode down" })
+			end,
+		})
 	end,
 }

@@ -81,7 +81,7 @@ return {
 					},
 				},
 				lualine_y = { "progress", "location" },
-				lualine_z = { clients_lsp },
+				lualine_z = { clients_lsp, require("opencode").statusline },
 			},
 			inactive_sections = {
 				lualine_a = {},

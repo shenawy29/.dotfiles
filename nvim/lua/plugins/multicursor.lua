@@ -1,6 +1,6 @@
 return {
 	"jake-stewart/multicursor.nvim",
-	event = { "BufReadPre", "BufNewFile" },
+	event = "VeryLazy",
 	branch = "1.0",
 	config = function()
 		local mc = require("multicursor-nvim")

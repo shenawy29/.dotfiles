@@ -1,6 +1,7 @@
 return {
 	"saghen/blink.cmp",
-	event = "InsertEnter",
+	event = { "InsertEnter", "CmdlineEnter" },
+
 	dependencies = {
 		"rafamadriz/friendly-snippets",
 		{
@@ -12,6 +13,8 @@ return {
 		},
 
 		"junkblocker/blink-cmp-wezterm",
+
+		{ "kristijanhusak/vim-dadbod-completion", ft = { "sql", "mysql", "plsql" }, lazy = true },
 	},
 	version = "1.*",
 	config = function()
@@ -84,6 +87,13 @@ return {
 					"wezterm",
 					"omni",
 				},
+
+				per_filetype = {
+					sql = { "dadbod" },
+					lua = { inherit_defaults = true },
+					opencode_ask = { "lsp", "buffer" },
+				},
+
 				providers = {
 					wezterm = {
 						module = "blink-cmp-wezterm",
@@ -95,6 +105,7 @@ return {
 							trigger_chars = { "." },
 						},
 					},
+					dadbod = { module = "vim_dadbod_completion.blink" },
 				},
 			},
 

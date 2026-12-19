@@ -1,7 +1,7 @@
 return {
 	"catgoose/nvim-colorizer.lua",
 	lazy = true,
-	event = { "BufReadPre", "BufNewFile" },
+	ft = { "html", "svelte", "jsx", "tsx" },
 	config = function()
 		require("colorizer").setup({
 			filetypes = { "html", "svelte", "jsx", "tsx" },

@@ -21,10 +21,11 @@ return {
 			rust = { "rustfmt" },
 			python = { "ruff_format" },
 			nix = { "nixfmt" },
+			dockerfile = { "dockerfmt" },
 			lua = { "stylua" },
 			sh = { "shfmt" },
 			ocaml = { "ocamlformat" },
-			-- cmake = { "cmakelang" },
+			tex = { "tex-fmt" },
 			asm = { "asmfmt" },
 		},
 

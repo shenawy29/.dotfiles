@@ -16,11 +16,11 @@ return {
 			"<cmd>lua Snacks.lazygit.log()<CR>",
 			desc = "Lazygit Log",
 		},
-		{
-			"<leader>lg",
-			"<cmd>lua Snacks.lazygit()<CR>",
-			desc = "Lazygit",
-		},
+		-- {
+		-- 	"<leader>lg",
+		-- 	"<cmd>lua Snacks.lazygit()<CR>",
+		-- 	desc = "Lazygit",
+		-- },
 		{
 			"<leader>ff",
 			"<cmd>lua Snacks.picker.smart()<CR>",
